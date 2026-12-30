@@ -58,10 +58,10 @@ python build_map.py --dumps c:\path\to\dumps
 set ENTITY_MAP_DUMPS=/srv/dumps && python build_map.py
 ```
 
-## Обновление дампов с сервера (необязательно)
+## Обновление дампов с сервера
 
 Только для актуализации схемы. Учётные данные — в файле `.env` (он в
-[`.gitignore`](.gitignore), в репозиторий не попадает):
+[`.gitignore`](.gitignore)):
 
 ```bash
 cp .env.example .env          # Windows: copy .env.example .env
@@ -88,22 +88,6 @@ cd dump && bash dump_databases.sh && cd .. && bash rebuild.sh
 Записи `LOGICAL_LINKS`, относящиеся к отсутствующим дампам, молча
 пропускаются — конфиг одного проекта не мешает сборке другого.
 
-## Структура
-
-```
-entity-map/
-├── build_map.py            генератор: читает dump/*.sql → пишет out/
-├── map_config.py           необязательные уточнения (см. выше)
-├── viewer_template.tpl     шаблон интерактивной карты
-├── vis-network.min.js      vendored-библиотека (встраивается в HTML)
-├── dump/                   дампы схемы + dump_databases.sh + demo_dump.sql
-├── out/                    артефакты сборки (пересоздаются)
-├── rebuild.bat / rebuild.sh / open_map.bat
-├── .env.example            шаблон учётных данных (.env — в gitignore)
-├── INSTALL.md              переносимость, Docker / PyInstaller
-└── analyze_links.py, probe_keys.py, dump_tables.py, js_check.py   утилиты
-```
-
 ## Артефакты в `out/`
 
 | Файл | Что это |
@@ -114,28 +98,3 @@ entity-map/
 | `entity_map.json` | машинально-читаемая модель графа |
 | `entity_map.dot` | Graphviz DOT (`dot -Tsvg entity_map.dot -o map.svg`) |
 | `diff_report.md` | изменения схемы относительно прошлой сборки |
-
-## Deep-ссылки
-
-Любую сущность можно открыть прямой ссылкой: `entity_map.html#demo.DemoOrder`
-(формат `#<подсистема>.<Таблица>`). При клике по сущности адрес обновляется
-сам — ссылку можно переслать коллеге.
-
-## Утилиты
-
-```bash
-python build_map.py --inspect          # сводка по распарсенным таблицам
-python analyze_links.py                # кандидаты в новые кросс-связи
-python probe_keys.py "code|id"         # колонки по regex-маскам
-python dump_tables.py demo DemoOrder   # распечатка колонок таблицы
-python js_check.py out/entity_map.html # самопроверка JS вьюера
-```
-
-## Частые случаи
-
-* **Новая таблица не попала в домен** → она автоматически оказалась в группе
-  «Прочее»; разложите её по `TABLE_GROUPS`.
-* **Печать `[hint!]`** → размеченная кросс-связь перестала находиться в схеме,
-  поправьте `LOGICAL_LINKS`.
-* **Карта не открылась / библиотеки нет** → пересоберите `rebuild.bat`
-  (шаблон и `vis-network` встраиваются в HTML при сборке).
